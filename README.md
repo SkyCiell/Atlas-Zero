@@ -2,11 +2,20 @@
 
 An interactive knowledge universe shaped like a human brain, where neural pathways connect curated ideas across seven disciplines. Explore the procedural 3D brain, switch to a synchronized 2D D3 connectome without losing your active topic, read structured reference essays, follow guided learning paths, and ask **Atlas AI** questions by text or voice.
 
-<p align="center">
-  <img src="https://i.pinimg.com/736x/5f/50/32/5f50327173a7894eef51a3f1beba3a3a.jpg" alt="ATLAS ZERO visual reference: 3D brain concept" width="480" />
-  <br />
-  <sub>Visual reference: <a href="https://pin.it/6yWKI9866">Pinterest pin</a></sub>
-</p>
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="https://i.pinimg.com/736x/5f/50/32/5f50327173a7894eef51a3f1beba3a3a.jpg" alt="ATLAS ZERO visual reference: human brain" width="380" />
+      <br />
+      <sub><strong>Brain</strong> (<a href="https://pin.it/6yWKI9866">Pinterest source</a>)</sub>
+    </td>
+    <td align="center">
+      <img src="https://i.pinimg.com/736x/43/e4/db/43e4db1c48a0821b91f337e7fbad1db7.jpg" alt="ATLAS ZERO visual reference: universe" width="380" />
+      <br />
+      <sub><strong>Universe</strong> (<a href="https://pin.it/2mi2G9TRc">Pinterest source</a>)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
