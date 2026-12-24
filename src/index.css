@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme {
+  /* Computational Neuroscience Observatory Palette: Obsidian Void + Alabaster + Copper-Amber */
+  --color-stage: #070b0e;
+  --color-stage-surface: #0d1419;
+  --color-stage-elevated: #141e25;
+  --color-stage-ink: #edeae1;
+  --color-stage-muted: #9ba5ab;
+  --color-stage-line: rgba(237, 234, 225, 0.13);
+
+  --color-gallery: #070b0e;
+  --color-paper: #0e161c;
+  --color-linen: #131d24;
+  --color-plaster: #162129;
+  --color-stone: #1c2932;
+
+  --color-ink: #edeae1;
+  --color-ink-soft: #d7d4cb;
+  --color-slate: #b0b8bd;
+  --color-ash: #8f9aa1;
+  --color-muted-light: #9ba5ab;
+
+  --color-oxide: #d97a54;
+  --color-oxide-hover: #e5926e;
+  --color-oxide-soft: #eba687;
+
+  --color-mineral: #5ab8a4;
+
+  --color-hairline: rgba(237, 234, 225, 0.13);
+  --color-hairline-strong: rgba(237, 234, 225, 0.3);
+
+  --color-danger: #f08982;
+  --color-danger-bg: #2a1516;
+
+  /* Typography */
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Restraint radii */
+  --radius-none: 0px;
+  --radius-xs: 1px;
+
+  /* Motion */
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-wide: 1480px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-stage);
+    color: var(--color-stage-ink);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-stage);
+    color: var(--color-stage-ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 1.5px solid var(--color-oxide-soft);
+    outline-offset: 3px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: rgba(217, 122, 84, 0.3);
+    color: #edeae1;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #070b0e;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #27343d;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #475863;
+  }
+}
+
+@layer utilities {
+  .atlas-container {
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.2vw, 4rem);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 200;
+    background: var(--color-oxide);
+    color: #070b0e;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+  }
+
+  .arch-link {
+    position: relative;
+  }
+
+  .arch-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 300ms var(--ease-gallery);
+  }
+
+  .arch-link[aria-current="page"]::after,
+  .arch-link[data-active="true"]::after,
+  .arch-link:hover::after,
+  .arch-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .drop-cap::first-letter {
+    font-family: var(--font-serif);
+    font-size: 3.35em;
+    float: left;
+    line-height: 0.82;
+    padding-right: 0.14em;
+    padding-top: 0.04em;
+    color: var(--color-oxide-soft);
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

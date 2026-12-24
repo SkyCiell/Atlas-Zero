@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & Build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment Secrets (never commit real API keys)
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local agent / skill tooling caches
+.adal/
+.agents/
+.aider-desk/
+.bob/
+.claude/
+.codeartsdoer/
+.codebuddy/
+.codemaker/
+.continue/
+.forge/
+.inferencesh/
+.jazz/
+.kode/
+.lingma/
+.moxby/
+.neovate/
+.terramind/
+.tinycloud/
+.trae/
+/data/
+skills-lock.json

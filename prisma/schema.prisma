@@ -1,0 +1,79 @@
+// Optional PostgreSQL + Prisma schema for persisting ATLAS ZERO profiles,
+// conversations, saved topics, study sets, and path progress when DATABASE_URL is configured.
+// Local browser storage remains the active fallback when PostgreSQL is not attached.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ReaderProfile {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  focusDomain   String         @default("all")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  savedTopics   SavedTopic[]
+  studySets     StudySet[]
+  pathProgress  PathProgress[]
+  conversations Conversation[]
+}
+
+model SavedTopic {
+  id        String        @id @default(cuid())
+  profileId String
+  topicSlug String
+  createdAt DateTime      @default(now())
+  profile   ReaderProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, topicSlug])
+}
+
+model StudySet {
+  id         String        @id @default(cuid())
+  profileId  String
+  name       String
+  note       String        @default("")
+  topicSlugs String[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  profile    ReaderProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model PathProgress {
+  id        String        @id @default(cuid())
+  profileId String
+  pathId    String
+  topicSlug String
+  doneAt    DateTime      @default(now())
+  profile   ReaderProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, pathId, topicSlug])
+}
+
+model Conversation {
+  id         String         @id @default(cuid())
+  profileId  String?
+  topicSlug  String?
+  domain     String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  profile    ReaderProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  messages   ChatMessage[]
+}
+
+model ChatMessage {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  mode           String       @default("llm")
+  citationsJson  Json?
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
