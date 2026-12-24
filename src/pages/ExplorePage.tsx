@@ -10,6 +10,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { cn } from '../lib/cn'
 import { SpecimenPlate } from '../components/visuals/SpecimenPlate'
 import { QueryField, SelectField } from '../components/primitives/Field'
+import { NeuralPopover } from '../components/primitives/NeuralDropdown'
 import { EmptyPanel } from '../components/primitives/StatusFeedback'
 import { BookmarkIcon, ChatIcon } from '../components/primitives/Icons'
 
@@ -114,32 +115,98 @@ export function ExplorePage() {
         <div className="flex flex-col gap-4 border-t border-white/10 pt-4 [&_label]:text-stage-muted [&_input]:text-stage-ink [&_input]:border-white/25 [&_input]:placeholder:text-stage-muted/50 [&_select]:text-stage-ink [&_select]:border-white/25 [&_option]:bg-[#0D1419] [&_option]:text-stage-ink">
           <QueryField value={q} onChange={(e) => setParam('q', e.target.value || null)} onClear={() => setParam('q', null)} placeholder="Filter topics" aria-label="Filter topics" />
           <SelectField
-            label="Sort"
+            label="Order topics"
             value={sort}
-            onChange={(e) => setParam('sort', e.target.value)}
+            side="top"
+            onValueChange={(val) => setParam('sort', val)}
             options={[
-              { value: 'domain', label: 'Brain region' },
-              { value: 'year', label: 'Chronological' },
-              { value: 'title', label: 'Title (A to Z)' },
+              {
+                value: 'domain',
+                label: 'Brain region',
+                description: 'Grouped anatomically from Frontal to Memory Stem.',
+                meta: '7 lobes',
+                accent: '#D97A54',
+              },
+              {
+                value: 'year',
+                label: 'Chronological',
+                description: 'Ordered by foundational milestone year.',
+                meta: 'timeline',
+                accent: '#5AB8A4',
+              },
+              {
+                value: 'title',
+                label: 'Title (A to Z)',
+                description: 'Alphabetical index across all twenty entries.',
+                meta: 'a to z',
+                accent: '#7EB2C4',
+              },
             ]}
           />
-          <button
-            type="button"
-            aria-expanded={tagsOpen || Boolean(tag)}
-            onClick={() => setTagsOpen((v) => !v)}
-            className="text-left font-display text-[12.5px] text-oxide-soft hover:text-stage-ink cursor-pointer"
+          <NeuralPopover
+            open={tagsOpen}
+            onClose={() => setTagsOpen(false)}
+            align="left"
+            side="top"
+            widthClass="w-[300px]"
+            title="Concept tags"
+            subtitle={tag ? tag : `${tags.length} terms`}
+            trigger={
+              <button
+                type="button"
+                aria-expanded={tagsOpen}
+                aria-haspopup="dialog"
+                onClick={() => setTagsOpen((v) => !v)}
+                className={cn(
+                  'w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 border-b text-left font-display text-[13px] cursor-pointer transition-colors',
+                  tagsOpen || tag
+                    ? 'bg-[#0F1920] border-oxide-soft text-stage-ink'
+                    : 'bg-[#0B1217]/80 border-white/22 text-stage-muted hover:border-white/50 hover:text-stage-ink',
+                )}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span
+                    className="inline-block w-1.5 h-1.5 rotate-45 shrink-0"
+                    style={{ backgroundColor: tag ? '#EBA687' : '#5B676E' }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{tag ? `Tag: ${tag}` : 'Filter by concept tag'}</span>
+                </span>
+                <span className="font-mono text-[10.5px] text-stage-muted shrink-0">
+                  {tagsOpen ? 'close' : 'open'}
+                </span>
+              </button>
+            }
           >
-            {tag ? `Tag: ${tag}` : tagsOpen ? 'Hide tags' : 'Filter by concept tag'}
-          </button>
-          {(tagsOpen || tag) && (
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-              {tags.map((t) => (
-                <button key={t} type="button" onClick={() => setParam('tag', tag === t ? null : t)} className={cn('font-display text-[12px] cursor-pointer', tag === t ? 'text-oxide-soft underline' : 'text-stage-muted hover:text-stage-ink')}>
-                  {t}
+            <div className="max-h-[220px] overflow-y-auto flex flex-col gap-0.5 pl-3 border-l border-white/15">
+              {tag && (
+                <button
+                  type="button"
+                  onClick={() => { setParam('tag', null); setTagsOpen(false) }}
+                  className="text-left px-2.5 py-1.5 font-display text-[12.5px] text-oxide-soft hover:bg-white/6 cursor-pointer"
+                >
+                  Clear active tag ({tag})
                 </button>
-              ))}
+              )}
+              {tags.map((t) => {
+                const active = tag === t
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => { setParam('tag', active ? null : t); setTagsOpen(false) }}
+                    className={cn(
+                      'text-left px-2.5 py-1.5 font-display text-[12.5px] cursor-pointer transition-colors flex items-center justify-between',
+                      active ? 'bg-white/[0.08] text-oxide-soft font-medium' : 'text-stage-muted hover:text-stage-ink hover:bg-white/[0.04]',
+                    )}
+                  >
+                    <span>{t}</span>
+                    {active && <span className="inline-block w-1.5 h-1.5 rotate-45 bg-oxide-soft" aria-hidden="true" />}
+                  </button>
+                )
+              })}
             </div>
-          )}
+          </NeuralPopover>
           {hasFilters && (
             <button type="button" onClick={clearAll} className="self-start font-display text-[12px] text-stage-ink underline underline-offset-4 cursor-pointer">
               Reset filters

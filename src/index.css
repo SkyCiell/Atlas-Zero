@@ -177,6 +177,36 @@ html.lenis body {
   overflow: hidden;
 }
 
+@keyframes neuralMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes neuralMenuClose {
+  from {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scaleY(0.97);
+  }
+}
+
+.neural-menu[data-state="open"] {
+  animation: neuralMenuOpen 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.neural-menu[data-state="closed"] {
+  animation: neuralMenuClose 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

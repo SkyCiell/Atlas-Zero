@@ -199,12 +199,25 @@ export function AuthPage() {
                 </div>
                 {mode === 'register' && (
                   <SelectField
-                    label="Preferred region"
+                    label="Preferred brain region"
                     value={focusDomain}
-                    onChange={(e) => setFocusDomain(e.target.value as DomainId | 'all')}
+                    side="top"
+                    onValueChange={(val) => setFocusDomain(val as DomainId | 'all')}
                     options={[
-                      { value: 'all', label: 'All brain regions' },
-                      ...DOMAINS.map((d) => ({ value: d.id, label: d.label })),
+                      {
+                        value: 'all',
+                        label: 'All brain regions',
+                        description: 'Explore all seven disciplines across the bilateral network.',
+                        meta: '20',
+                        accent: '#EBA687',
+                      },
+                      ...DOMAINS.map((d) => ({
+                        value: d.id,
+                        label: d.label,
+                        description: d.anatomicalZone,
+                        meta: d.regionName,
+                        accent: d.accentLight,
+                      })),
                     ]}
                   />
                 )}

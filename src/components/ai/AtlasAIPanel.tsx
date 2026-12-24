@@ -20,6 +20,7 @@ import {
 import { useAtlasStore } from '../../store/useAtlasStore'
 import { cn } from '../../lib/cn'
 import { CloseIcon, MicIcon, PauseIcon, PlayIcon, SendIcon, StopIcon } from '../primitives/Icons'
+import { NeuralSelect } from '../primitives/NeuralDropdown'
 
 interface ChatItem {
   id: string
@@ -376,42 +377,52 @@ export function AtlasAIPanel() {
       </div>
 
       {voiceSettingsOpen && ttsSupported && (
-        <div className="px-6 py-3.5 border-b border-hairline bg-linen/50 flex flex-col gap-3 text-[12.5px]">
-          <label className="flex flex-col gap-1">
-            <span className="font-display text-slate">Voice</span>
-            <select
-              value={audioVoiceName ?? ''}
-              onChange={(e) => setAudioVoiceName(e.target.value || null)}
-              className="bg-paper border border-hairline px-2 py-1.5 text-[12.5px] text-ink"
-            >
-              <option value="">Browser default</option>
-              {voices.map((v) => (
-                <option key={v.name} value={v.name}>
-                  {v.name} ({v.lang})
-                </option>
-              ))}
-            </select>
+        <div
+          data-state="open"
+          className="neural-menu px-6 py-4 border-b border-white/12 bg-[#090F13] flex flex-col gap-3.5 text-[12.5px] origin-top"
+        >
+          <NeuralSelect
+            label="Voice synthesizer"
+            value={audioVoiceName ?? ''}
+            onChange={(nextVal) => setAudioVoiceName(nextVal || null)}
+            options={[
+              { value: '', label: 'Browser default', meta: 'auto', accent: '#EBA687' },
+              ...voices.map((v) => ({
+                value: v.name,
+                label: v.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online.*$/i, ''),
+                meta: v.lang,
+                description: v.localService ? 'Local voice engine' : 'Cloud voice engine',
+                accent: v.localService ? '#5AB8A4' : '#7EB2C4',
+              })),
+            ]}
+          />
+          <label className="flex items-center justify-between gap-3 pt-1">
+            <span className="font-display text-stage-ink/85">Narration volume</span>
+            <div className="flex items-center gap-2.5">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={audioVoiceVolume}
+                onChange={(e) => setAudioVoiceVolume(Number(e.target.value))}
+                className="w-28 accent-oxide cursor-pointer"
+              />
+              <span className="font-mono text-[10.5px] tabular-nums text-stage-muted w-8 text-right">
+                {Math.round(audioVoiceVolume * 100)}%
+              </span>
+            </div>
           </label>
-          <label className="flex items-center justify-between gap-3">
-            <span className="font-display text-slate">Narration volume</span>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={audioVoiceVolume}
-              onChange={(e) => setAudioVoiceVolume(Number(e.target.value))}
-              className="w-32 accent-oxide cursor-pointer"
-            />
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex items-center gap-2.5 cursor-pointer pt-1 border-t border-white/8">
             <input
               type="checkbox"
               checked={autoSpeak}
               onChange={(e) => setAutoSpeak(e.target.checked)}
               className="accent-oxide"
             />
-            <span className="font-display text-slate">Read replies aloud automatically</span>
+            <span className="font-display text-stage-muted hover:text-stage-ink transition-colors">
+              Read replies aloud automatically
+            </span>
           </label>
         </div>
       )}
@@ -529,14 +540,20 @@ export function AtlasAIPanel() {
               )}
 
               {item.citations && item.citations.length > 0 && (
-                <details className="mt-1">
-                  <summary className="font-display text-[11.5px] text-ash hover:text-ink cursor-pointer">
-                    References ({item.citations.length})
+                <details className="group mt-1 border-t border-white/10 pt-2">
+                  <summary className="list-none flex items-center justify-between gap-2 font-display text-[11.5px] text-stage-muted hover:text-stage-ink cursor-pointer select-none">
+                    <span className="flex items-center gap-2">
+                      <span className="inline-block w-1.5 h-1.5 rotate-45 bg-oxide-soft/70 group-open:bg-oxide-soft transition-colors" aria-hidden="true" />
+                      <span>Sources ({item.citations.length})</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-stage-muted/80 group-open:rotate-180 transition-transform duration-200">
+                      v
+                    </span>
                   </summary>
-                  <ul className="mt-1.5 flex flex-col gap-1 text-[11.5px] text-ash leading-[1.5]">
+                  <ul className="mt-2.5 ml-0.5 pl-3.5 border-l border-oxide/40 flex flex-col gap-2 text-[11.5px] text-stage-muted leading-[1.5]">
                     {item.citations.map((c, idx) => (
                       <li key={`${c.topicSlug}-${idx}`}>
-                        {c.authors} ({c.year}). <em className="italic">{c.title}</em>.
+                        <span className="text-stage-ink/90">{c.authors}</span> ({c.year}). <em className="italic">{c.title}</em>.
                       </li>
                     ))}
                   </ul>

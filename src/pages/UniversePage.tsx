@@ -12,6 +12,7 @@ import { BrainRegionMap } from '../components/brain3d/BrainRegionMap'
 import { SpecimenPlate } from '../components/visuals/SpecimenPlate'
 import { CollectionAssignModal } from '../components/shared/CollectionAssignModal'
 import { BookmarkIcon, ChatIcon, CloseIcon, PlusIcon } from '../components/primitives/Icons'
+import { NeuralSelect } from '../components/primitives/NeuralDropdown'
 import { audioEngine } from '../lib/audioEngine'
 
 const BrainCanvas = lazy(() =>
@@ -178,24 +179,64 @@ export function UniversePage() {
         )}
       </div>
 
-      {/* Top-left compact live context readout & AI clear trigger */}
+      {/* Top-left context-aware brain region & topic jump dropdown */}
       <div
         className={cn(
-          'pointer-events-none absolute top-4 left-5 z-20 flex items-start justify-between gap-4',
+          'pointer-events-none absolute top-4 left-5 z-30 flex items-start justify-between gap-4',
           selectedTopic && !inspectorCollapsed ? 'right-5 md:right-[396px]' : 'right-5',
         )}
       >
         <div className="pointer-events-auto flex flex-wrap items-center gap-3">
-          <p className="hidden sm:block font-display text-[12px] text-stage-muted bg-[#0B1216]/86 border border-white/10 px-3 py-1">
-            {activeDomain === 'all'
-              ? 'Full Brain Universe'
-              : `${DOMAIN_MAP[activeDomain].label}, ${DOMAIN_MAP[activeDomain].regionName}`}
-          </p>
+          <NeuralSelect
+            ariaLabel="Jump to brain region"
+            value={activeDomain}
+            onChange={(val) => handleDomainJump(val as DomainId | 'all')}
+            containerClassName="min-w-[218px]"
+            className="min-h-[38px] bg-[#0B1216]/90 border border-white/14 hover:border-oxide-soft/70 py-1.5"
+            options={[
+              {
+                value: 'all',
+                label: 'Full Brain Universe',
+                description: 'All seven regions and twenty connected topics.',
+                accent: '#EBA687',
+              },
+              ...DOMAINS.map((d) => ({
+                value: d.id,
+                label: d.label,
+                description: d.anatomicalZone,
+                meta: d.regionName,
+                accent: d.accentLight,
+                connections: TOPICS.filter((t) => t.domain === d.id).map((t) => t.title),
+              })),
+            ]}
+          />
+
+          <NeuralSelect
+            ariaLabel="Jump to knowledge topic"
+            value={selectedSlug ?? ''}
+            placeholder="Jump to topic"
+            onChange={(slug) => {
+              if (slug) handleSelectTopic(slug)
+            }}
+            containerClassName="hidden sm:flex min-w-[200px]"
+            className="min-h-[38px] bg-[#0B1216]/90 border border-white/14 hover:border-oxide-soft/70 py-1.5"
+            options={(activeDomain === 'all' ? TOPICS : TOPICS.filter((t) => t.domain === activeDomain)).map((t) => ({
+              value: t.slug,
+              label: t.title,
+              description: t.regionLabel,
+              meta: DOMAIN_MAP[t.domain].label,
+              accent: DOMAIN_MAP[t.domain].accentLight,
+              connections: t.connections
+                .map((s) => getTopicBySlug(s)?.title)
+                .filter((x): x is string => Boolean(x)),
+            }))}
+          />
+
           {aiHighlightSlugs.length > 0 && (
             <button
               type="button"
               onClick={clearAiHighlights}
-              className="px-3 py-1 bg-[#0B1216]/94 border border-oxide-soft text-oxide-soft font-display text-[12px] cursor-pointer hover:bg-oxide hover:text-[#070B0E] transition-colors"
+              className="px-3 min-h-[38px] bg-[#0B1216]/94 border border-oxide-soft text-oxide-soft font-display text-[12px] cursor-pointer hover:bg-oxide hover:text-[#070B0E] transition-colors"
             >
               Clear AI highlights
             </button>
@@ -205,7 +246,7 @@ export function UniversePage() {
               ref={inspectTriggerRef}
               type="button"
               onClick={() => setInspectorCollapsed(false)}
-              className="px-3 py-1 bg-[#0B1216]/92 border border-white/18 text-stage-ink font-display text-[12px] cursor-pointer hover:border-oxide-soft"
+              className="px-3 min-h-[38px] bg-[#0B1216]/92 border border-white/18 text-stage-ink font-display text-[12px] cursor-pointer hover:border-oxide-soft"
             >
               Details: {selectedTopic.title}
             </button>

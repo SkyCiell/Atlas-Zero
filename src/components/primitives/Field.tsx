@@ -1,7 +1,9 @@
 import { useId } from 'react'
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import { AlertIcon, CloseIcon, SearchIcon } from './Icons'
+import { NeuralSelect } from './NeuralDropdown'
+import type { NeuralOption } from './NeuralDropdown'
 
 interface FieldBase {
   label?: string
@@ -142,33 +144,40 @@ export function SelectField({
   label,
   id,
   options,
+  value,
+  onChange,
+  onValueChange,
+  disabled,
+  side = 'bottom',
+  align = 'left',
   className,
   containerClassName,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & FieldBase & { options: Array<{ value: string; label: string }> }) {
-  const autoId = useId()
-  const fieldId = id ?? autoId
+}: FieldBase & {
+  id?: string
+  value: string
+  options: NeuralOption[]
+  disabled?: boolean
+  side?: 'bottom' | 'top'
+  align?: 'left' | 'right'
+  className?: string
+  onValueChange?: (value: string) => void
+  onChange?: (event: { target: { value: string } }) => void
+}) {
   return (
-    <div className={cn('flex flex-col gap-1', containerClassName)}>
-      {label && (
-        <label htmlFor={fieldId} className="font-display text-[12.5px] font-medium text-slate">
-          {label}
-        </label>
-      )}
-      <select
-        id={fieldId}
-        className={cn(
-          'min-h-[44px] rounded-none bg-transparent border-0 border-b border-hairline-strong hover:border-ink focus-visible:border-ink focus-visible:outline-none pr-6 py-2 text-[14.5px] text-ink cursor-pointer',
-          className,
-        )}
-        {...props}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-paper text-ink">
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <NeuralSelect
+      id={id}
+      label={label}
+      value={value}
+      options={options}
+      disabled={disabled}
+      side={side}
+      align={align}
+      className={className}
+      containerClassName={containerClassName}
+      onChange={(nextVal) => {
+        onValueChange?.(nextVal)
+        onChange?.({ target: { value: nextVal } })
+      }}
+    />
   )
 }
