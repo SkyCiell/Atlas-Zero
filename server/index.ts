@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -43,13 +44,23 @@ const allowedOrigins = new Set(
     .map((o) => o.trim())
     .filter(Boolean),
 )
+if (process.env.VERCEL_URL) {
+  allowedOrigins.add(`https://${process.env.VERCEL_URL}`)
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  allowedOrigins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
+}
 
 app.disable('x-powered-by')
+if (process.env.VERCEL) {
+  // Vercel sits behind a reverse proxy; required for express-rate-limit client IP checks
+  app.set('trust proxy', 1)
+}
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-origin' } }))
 app.use(
   cors({
     origin(origin, cb) {
-      if (!origin || allowedOrigins.has(origin)) return cb(null, true)
+      if (!origin || allowedOrigins.has(origin) || origin.endsWith('.vercel.app')) return cb(null, true)
       return cb(new Error('Origin not allowed by CORS policy.'))
     },
     methods: ['GET', 'POST', 'OPTIONS'],
@@ -230,13 +241,23 @@ app.use((err: Error & { status?: number; type?: string }, _req: express.Request,
   res.status(500).json({ error: 'Unexpected server error.' })
 })
 
-const server = app.listen(port, '127.0.0.1', () => {
-  const ai = getProviderStatus()
-  console.log(`ATLAS ZERO API listening on http://127.0.0.1:${port} (AI configured: ${ai.configured ? ai.provider : 'no'})`)
-})
+const isDirectExecution =
+  !process.env.VERCEL &&
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 
-const shutdown = () => {
-  server.close(() => process.exit(0))
+if (isDirectExecution) {
+  const server = app.listen(port, '127.0.0.1', () => {
+    const ai = getProviderStatus()
+    console.log(`ATLAS ZERO API listening on http://127.0.0.1:${port} (AI configured: ${ai.configured ? ai.provider : 'no'})`)
+  })
+
+  const shutdown = () => {
+    server.close(() => process.exit(0))
+  }
+  process.on('SIGINT', shutdown)
+  process.on('SIGTERM', shutdown)
 }
-process.on('SIGINT', shutdown)
-process.on('SIGTERM', shutdown)
+
+export { app }
+export default app
